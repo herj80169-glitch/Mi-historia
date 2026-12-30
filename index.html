@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El puesto 23</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#24325f;--papel:#fdfbf6;--tinta:#2a2b3a;--oro:#ffd35c;--lila:#b9a7e8}
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:14px;color:#eef;background:radial-gradient(circle at 50% 30%,#4a4470,#14152a 75%);font:400 15px/1.6 Literata,Georgia,serif;overflow-x:hidden}
+#libro{position:relative;width:min(380px,100%);height:min(600px,82dvh);perspective:2200px}
+.hoja{display:contents}
+.cara{position:absolute;inset:0;overflow:auto;padding:30px 26px 34px 32px;color:var(--tinta);background:linear-gradient(90deg,#d9d2c4,var(--papel) 9%);border-radius:3px 12px 12px 3px;box-shadow:3px 2px 0 #e9e2d2,6px 4px 0 #cfc6b2,9px 6px 0 var(--noche),0 30px 45px #0008;transform-origin:left;transition:transform .8s,visibility .8s}
+.cara.ida{transform:rotateY(-105deg);visibility:hidden}
+.tapa{background:linear-gradient(90deg,#121a38,var(--noche) 8%,#35467f);color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+.tapa::after{content:"";position:absolute;inset:14px;border:2px solid #ffd35c99;border-radius:8px;pointer-events:none}
+h1,h2{font-family:Caveat,cursive;line-height:1.05}
+h1{font-size:3.8rem;color:var(--oro);text-shadow:0 3px 0 #0006;margin-top:18px}
+h2{font-size:2.2rem;color:var(--noche);margin-bottom:14px}
+h3{font-size:1rem;margin-top:14px}
+p{margin-bottom:12px}
+.ventana{position:relative;width:160px;height:190px;margin:auto;border-radius:80px 80px 6px 6px;border:8px solid var(--lila);background:linear-gradient(90deg,transparent 47%,var(--lila) 47% 53%,transparent 53%),linear-gradient(transparent 55%,var(--lila) 55% 59%,transparent 59%),linear-gradient(#ffe7a3,#ffbe55);box-shadow:0 0 70px #ffd35c88}
+.ventana::after{content:"";position:absolute;bottom:0;left:22px;width:46px;height:62px;background:var(--noche);border-radius:24px 24px 0 0}
+input,textarea{width:100%;font:inherit;color:var(--tinta);background:#fff;border:1px solid #c9c2b0;border-radius:8px;padding:8px;margin-bottom:8px}
+button{font:600 .95rem Literata,serif;padding:9px 18px;border:0;border-radius:30px;background:var(--oro);color:#24223a;cursor:pointer}
+button:disabled{opacity:.3}
+:focus-visible{outline:3px solid #8f78e0}
+#notas div{font:600 1.35rem/1.15 Caveat,cursive;background:#fff1a8;padding:10px 12px;margin-top:12px;box-shadow:2px 4px 8px #0003;transform:rotate(-1deg);white-space:pre-wrap;overflow-wrap:anywhere}
+#notas div:nth-child(even){background:#dcd2ff;transform:rotate(1.2deg)}
+#notas small{display:block;font:.75rem Literata,serif}
+#estado{font-size:.8rem}
+nav{display:flex;gap:16px;align-items:center}
+@media(min-width:800px){
+ #libro{width:760px;height:min(560px,82dvh);transform-style:preserve-3d;transition:transform .9s}
+ #libro.cerrado{transform:translateX(-190px)}
+ #libro.fin{transform:translateX(190px)}
+ .hoja{display:block;position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left;transform-style:preserve-3d;transition:transform 1s}
+ .hoja.ida{transform:rotateY(-180deg)}
+ .cara,.cara.ida{transform-origin:center;transform:none;visibility:visible;backface-visibility:hidden;transition:none;box-shadow:0 18px 30px #0005}
+ .cara+.cara{transform:rotateY(180deg);border-radius:12px 3px 3px 12px;background:linear-gradient(270deg,#d9d2c4,var(--papel) 9%)}
+ .cara.tapa+.cara,.hoja .cara+.cara.tapa{background-color:var(--papel)}
+ .cara+.cara.tapa{background:var(--noche)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.escribir{display:flex;flex-direction:column}
+.hojaTxt{flex:1;resize:none;border:0;border-radius:0;margin:0;padding:0;line-height:32px;background:repeating-linear-gradient(transparent 0 31px,#cdd3ea 31px 32px);background-attachment:local}
+.num{text-align:center;font-size:.75rem;margin-top:6px}
+aside{width:min(520px,100%);text-align:center}
+aside h2{color:var(--oro);font-size:1.8rem;margin:0}
+aside p{margin:6px 0}
+.cara{transition:transform 1s cubic-bezier(.45,.05,.2,1),visibility 1s}
+.cara.ida{transform:rotateY(-130deg) skewY(-6deg)}
+.hoja{transition-timing-function:cubic-bezier(.45,.05,.2,1)!important}
+.girando{animation:alzar 1s ease-in-out}
+.girando>.cara{animation:sombra 1s ease-in-out}
+@keyframes alzar{50%{translate:0 -14px 70px;scale:1 1.04}}
+@keyframes sombra{50%{filter:brightness(.72)}}
+@media(min-width:800px){#libro{height:min(560px,68dvh)}.cara.ida{transform:none}.cara+.cara,.cara+.cara.ida{transform:rotateY(180deg)}}
+.hojaTxt{line-height:28px;background-image:repeating-linear-gradient(transparent 0 27px,#cdd3ea 27px 28px)}
+input,textarea{font-size:16px}
+@media(max-width:799px){
+ body{justify-content:flex-start;gap:14px;padding:max(10px,env(safe-area-inset-top)) 10px 20px}
+ #libro{width:calc(100% - 10px);max-width:460px;margin-right:10px;height:calc(100vh - 100px);height:calc(100dvh - 100px);min-height:420px;flex:none}
+ .cara{padding:22px 18px 22px 24px}
+ h1{font-size:3.2rem;margin-top:10px}
+ .ventana{width:min(150px,40vw);height:min(175px,26dvh);flex:none}
+ nav button{padding:12px 26px}
+}
+nav,aside{position:relative;z-index:30}
+@media(max-width:799px){.cara{box-shadow:3px 2px 0 #e9e2d2,6px 4px 0 #cfc6b2,9px 6px 0 var(--noche),0 8px 14px #0006}}
+</style></head><body>
+<main id="libro">
+<div class="hoja"><section class="cara tapa"><h1>El puesto<br>23</h1><div class="ventana"></div><p>Una historia de Sara y Jon</p></section><section class="cara escribir"><textarea class="hojaTxt" data-p="1" maxlength="1200" aria-label="Página 1" placeholder="Escribe aquí…">EL PUESTO 23
+
+La primera frase estaba escrita a lápiz en el espaldar del puesto de adelante:
+
+“¿A alguien más le da pereza llegar a su casa?”
+
+La leí tres veces. Pensé que era una bobada. Luego miré que nadie me viera y escribí debajo: “A mí”.</textarea><span class="num">1</span></section></div>
+<div class="hoja"><section class="cara escribir"><textarea class="hojaTxt" data-p="2" maxlength="1200" aria-label="Página 2" placeholder="Escribe aquí…">Al otro día había respuesta.
+
+“Entonces somos dos. Yo me bajo una parada después, para demorarme.”
+
+Desde ahí corría para alcanzar el puesto 23. Le conté que en mi casa la comida se enfría mientras discuten. Me contó que en la suya nadie discute porque ya nadie habla.</textarea><span class="num">2</span></section><section class="cara escribir"><textarea class="hojaTxt" data-p="3" maxlength="1200" aria-label="Página 3" placeholder="Escribe aquí…">Yo imaginaba a alguien como yo: callada, de buzo grande, mirando por la ventana.
+
+No como Daniela. Daniela era la que organizaba los cumpleaños, la que se reía duro, la que tenía fotos felices con todo el mundo.
+
+Yo a veces la miraba y pensaba: qué fácil debe ser ser ella.</textarea><span class="num">3</span></section></div>
+<div class="hoja"><section class="cara escribir"><textarea class="hojaTxt" data-p="4" maxlength="1200" aria-label="Página 4" placeholder="Escribe aquí…">Un martes el lápiz escribió distinto, apretado, casi roto:
+
+“Hoy no quiero bajarme en ninguna parada.”
+
+Sentí frío. No sabía quién era, no tenía su número, no tenía nada. Solo un espaldar.
+
+Escribí: “Mañana me siento aquí a las 6:40. Ven. No tienes que hablar”.</textarea><span class="num">4</span></section><section class="cara escribir"><textarea class="hojaTxt" data-p="5" maxlength="1200" aria-label="Página 5" placeholder="Escribe aquí…">A las 6:40 yo tenía las manos heladas.
+
+Se subió un señor. Dos niños. Una señora con flores. Y Daniela, sin reírse, con los ojos chiquitos.
+
+Caminó hasta el fondo, miró el espaldar y después me miró a mí.
+
+“¿Eres tú?”, preguntó.
+
+Me corrí hacia la ventana.</textarea><span class="num">5</span></section></div>
+<div class="hoja"><section class="cara escribir"><textarea class="hojaTxt" data-p="6" maxlength="1200" aria-label="Página 6" placeholder="Escribe aquí…">No hablamos en diez paradas. Luego me contó todo, bajito.
+
+Yo quería ser suficiente para arreglarlo, pero no lo era. Así que le dije: “Yo me quedo contigo, pero esto lo tiene que saber alguien más”.
+
+Se enojó. Lloró. Al final fuimos las dos donde la orientadora, y llamaron a su tía.</textarea><span class="num">6</span></section><section class="cara escribir"><textarea class="hojaTxt" data-p="7" maxlength="1200" aria-label="Página 7" placeholder="Escribe aquí…">En diciembre pintaron el bus. Del puesto 23 no quedó ni una letra.
+
+No importó. Ahora Dani me guarda el puesto y hablamos en voz alta, que al principio daba más miedo que escribir.
+
+A veces mi casa sigue fría. Pero ya no me bajo una parada después.
+
+Fin.</textarea><span class="num">7</span></section></div>
+<div class="hoja"><section class="cara"><h2>Notas</h2><input id="quien" placeholder="Tu nombre" maxlength="30" aria-label="Tu nombre"><textarea id="texto" rows="3" maxlength="500" placeholder="¿Qué te pareció? ¿Qué cambiarías?" aria-label="Nota"></textarea><button id="enviar">Dejar nota</button><p id="estado" aria-live="polite"></p><section id="notas"></section></section><section class="cara tapa"><h2 style="color:#ffd35c">Continuará…</h2><div class="ventana"></div><p>Lo que sigue lo escribimos juntos.</p></section></div>
+</main>
+<nav><button id="a">Anterior</button><button id="s">Siguiente</button></nav>
+<aside><h2>Idea para inspirarte</h2><p id="idea"></p><button id="otra">Otra idea</button><p id="guardado" aria-live="polite"></p></aside>
+<script>
+const $=id=>document.getElementById(id),L=$('libro');
+const H=[...L.querySelectorAll('.hoja')],C=[...L.querySelectorAll('.cara')],ancho=matchMedia('(min-width:800px)');
+let i=0,x=null;
+function pintar(){
+ const w=ancho.matches,t=Math.ceil(i/2);
+ H.forEach((h,k)=>{const antes=h.classList.contains('ida');h.classList.toggle('ida',w&&k<t);h.style.zIndex=w?(k<t?k+1:H.length-k):'';
+  if(w&&antes!==(k<t)){h.style.zIndex=20;h.classList.add('girando');setTimeout(()=>{h.classList.remove('girando');h.style.zIndex=h.classList.contains('ida')?k+1:H.length-k},1000)}});
+ C.forEach((c,k)=>{const v=w?(k===2*t||k===2*t-1):k===i;c.inert=!v;c.classList.toggle('ida',!w&&k<i);c.style.zIndex=w?'':C.length-k});
+ L.classList.toggle('cerrado',t===0);L.classList.toggle('fin',t===H.length);
+ $('a').disabled=i===0;$('s').disabled=w?t===H.length:i===C.length-1;
+}
+function ir(d){
+ if(ancho.matches){const t=Math.max(0,Math.min(H.length,Math.ceil(i/2)+d));i=t?2*t-1:0}
+ else i=Math.max(0,Math.min(C.length-1,i+d));
+ pintar();
+}
+$('a').onclick=()=>ir(-1);$('s').onclick=()=>ir(1);
+onkeydown=e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')ir(1);if(e.key==='ArrowLeft')ir(-1)};
+L.ontouchstart=e=>x=e.target.matches('input,textarea')?null:e.touches[0].clientX;
+L.ontouchend=e=>{if(x===null)return;const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>60)ir(d<0?1:-1)};
+ancho.onchange=pintar;pintar();
+
+// Notas: viajan por ntfy.sh (las guarda unas 12 horas) y cada equipo conserva las que ya leyó
+const URL_N='https://ntfy.sh/libro-lqnd-p23-h5r8wd3nq6';
+let notas={};
+try{notas=JSON.parse(localStorage.getItem('notas-libro'))||{}}catch(e){}
+function mostrar(){
+ $('notas').replaceChildren(...Object.values(notas).sort((a,b)=>b.t-a.t).map(n=>{
+  const d=document.createElement('div'),s=document.createElement('small');
+  d.textContent=n.m;s.textContent=n.q+', '+new Date(n.t*1000).toLocaleString('es-CO');d.append(s);return d}));
+}
+async function leer(){
+ try{
+  const r=await fetch(URL_N+'/json?poll=1&since=all');if(!r.ok)throw 0;
+  for(const l of (await r.text()).split('\n')){
+   try{const o=JSON.parse(l);if(o.event!=='message')continue;const n=JSON.parse(o.message);if(n.p){remota(n,o.time);continue}if(n.m===undefined)continue;notas[o.id]={q:String(n.q),m:String(n.m),t:o.time}}catch(e){}
+  }
+  try{localStorage.setItem('notas-libro',JSON.stringify(notas))}catch(e){}
+  mostrar();
+ }catch(e){$('estado').textContent='No pude cargar las notas. Revisa el internet.'}
+}
+
+// Páginas: se guardan en este equipo y viajan por el mismo canal
+const T=[...document.querySelectorAll('.hojaTxt')],espera={};
+let pags={};
+try{pags=JSON.parse(localStorage.getItem('paginas-libro-2'))||{}}catch(e){}
+const guardar=()=>{try{localStorage.setItem('paginas-libro-2',JSON.stringify(pags))}catch(e){}};
+function remota(n,t){
+ const a=pags[n.p],c=T[n.p-1];
+ if(!c||(a&&(a.pend||a.t>t))||document.activeElement===c)return;
+ pags[n.p]={x:String(n.x),t};c.value=pags[n.p].x;guardar();
+}
+async function subir(p){
+ const d=pags[p],x=d.x;
+ try{const r=await fetch(URL_N,{method:'POST',body:JSON.stringify({p,x})});if(!r.ok)throw 0;
+  if(d.x===x)d.pend=false;guardar();$('guardado').textContent='Página '+p+' enviada.'}
+ catch(e){$('guardado').textContent='Sin enviar. Se reintenta solo.'}
+}
+T.forEach(c=>{const p=+c.dataset.p;if(pags[p])c.value=pags[p].x;
+ c.oninput=()=>{pags[p]={x:c.value,t:Math.floor(Date.now()/1000),pend:true};guardar();clearTimeout(espera[p]);espera[p]=setTimeout(()=>subir(p),5000)}});
+setInterval(()=>{for(const p in pags)if(pags[p].pend&&document.activeElement!==T[p-1])subir(+p)},30000);
+
+const IDEAS=['Empieza con algo que tu personaje nunca ha dicho en voz alta.','Describe un sonido de su casa que le cambie el ánimo.','¿Quién nota que algo le pasa, y por qué?','Escribe un mensaje que casi envía.','Cuenta un momento pequeño en el que se sintió acompañada.','¿Qué objeto guarda y no sabe botar?','Escribe la conversación que le gustaría tener con alguien de su familia.'];
+let k=Math.floor(Math.random()*IDEAS.length);
+const verIdea=()=>$('idea').textContent=IDEAS[k++%IDEAS.length];
+$('otra').onclick=verIdea;verIdea();
+$('enviar').onclick=async()=>{
+ const m=$('texto').value.trim(),q=$('quien').value.trim()||'Anónimo';if(!m)return;
+ $('enviar').disabled=true;
+ try{const r=await fetch(URL_N,{method:'POST',body:JSON.stringify({q,m})});if(!r.ok)throw 0;
+  $('texto').value='';$('estado').textContent='Nota enviada.';setTimeout(leer,1500)}
+ catch(e){$('estado').textContent='No se envió. Intenta otra vez.'}
+ $('enviar').disabled=false;
+};
+mostrar();leer();setInterval(leer,30000);
+</script></body></html>
